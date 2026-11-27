@@ -23,4 +23,4 @@ Estado general: FASE 1 (Especificación) COMPLETA Y VERIFICADA EN DISCO. Pendien
 12. v1.2 — TERMINADA Y AUDITADA (151 passed, 0 skipped; Code Reviewer APROBADO; QA APROBADO CON CONDICIONES corregidas; Seguridad aprobó el diseño). `[01]`/`[02]` aceptan cualquier tipo de archivo hasta 8 GiB mediante streaming; error de espacio explícito. P-V12-REAL PENDIENTE: la ruta de datos ya no existe.
 
 ## Cierre
-Entrega v1.0 y v1.1 completadas y verificadas. Estado vigente: `PROJECT_STATUS.md`. Publicación de v1.1 en GitHub pendiente de autorización expresa del CO. Sin publicación ni commit del incremento.
+Publicado en GitHub el 2026-11-27 con autorización del CO: commit `0ba047c` en `main`, sin secretos, claves ni archivos reales. Actualizaciones v1.1/v1.2 incluidas en el mismo commit.

@@ -34,5 +34,6 @@
 | V12-02 | Senior Backend Engineer | Implementacion v1.2 y ciclo de correccion | terminado_verificado | V12-01 | 151 passed, 0 skipped; cota 8 GiB; guarda compartida |
 | V12-03 | QA + Code Reviewer | Auditoria v1.2 y re-verificacion | terminado_verificado | V12-02 | docs/reviews/V12-QA-REPORT.md, V12-CODE-REVIEW.md y V12-CODE-REVERIFY.md (APROBADO) |
 | V12-04 | Orquestador | P-V12-REAL (fotos de 5.1 GiB) | pendiente_datos | V12-03 | La ruta <HOME>/Downloads/Photos/Photos-1-005 ya no existe |
+| V12-05 | Orquestador | Publicación v1.1/v1.2 en GitHub | terminado_verificado | autorización CO | commit 0ba047c en main; 0 secretos reales; 135 archivos remotos limpios |
 
 Nota: ninguna tarea de implementación puede iniciarse hasta F1-05.
