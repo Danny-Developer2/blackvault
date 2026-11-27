@@ -3,7 +3,7 @@ from .. import prompts, renderer
 
 
 def run(ctx) -> None:
-    source = prompts.ask("Ruta del archivo .enc")
+    source = prompts.ask("Ruta del archivo .enc o contenedor .bvault")
     if not source:
         renderer.warning("No se indicó ninguna ruta.")
         return

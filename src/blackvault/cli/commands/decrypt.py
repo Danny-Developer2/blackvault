@@ -5,7 +5,7 @@ from . import choose_key
 
 
 def run(ctx) -> None:
-    source = prompts.ask("Ruta del archivo .enc a descifrar")
+    source = prompts.ask("Ruta del archivo .enc v1 o contenedor .bvault v2 a descifrar")
     if not source:
         renderer.warning("No se indicó ninguna ruta.")
         return

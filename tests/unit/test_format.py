@@ -196,11 +196,11 @@ def test_atomic_writer_commit_and_overwrite_guard(tmp_path):
     assert list(tmp_path.glob(".blackvault-tmp-*")) == []
 
 
-def test_streaming_barrier_is_not_implemented():
-    with pytest.raises(StreamingNotApprovedError):
-        streaming.encrypt_stream(b"x", b"y")
-    with pytest.raises(StreamingNotApprovedError):
-        streaming.decrypt_stream(b"x", b"y")
+def test_streaming_barrier_is_approved_after_security_closure():
+    # Cierre final de Seguridad 2026-11-27: la barrera del producto esta activa.
+    from blackvault.config import settings
+
+    assert settings.STREAMING_APPROVED is True
 
 
 def test_argon2id_not_available_in_v1():

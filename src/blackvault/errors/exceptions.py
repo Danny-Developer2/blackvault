@@ -32,9 +32,11 @@ class FileTooLargeError(BlackVaultError):
 
 
 class StreamingNotApprovedError(BlackVaultError):
+    # QA-04: el código v1.1 existe tras la barrera; el texto debe describir el
+    # ESTADO de la aprobación, no negar la existencia de la implementación.
     default_message = (
-        "El modo streaming está bloqueado hasta la aprobación de Seguridad; "
-        "no está implementado en v1."
+        "El modo streaming de v1.1 está pendiente de la aprobación de "
+        "Seguridad; permanece bloqueado en el producto."
     )
 
 
@@ -69,7 +71,8 @@ class KeyNotFoundError(BlackVaultError):
 
 
 class InvalidFormatError(BlackVaultError):
-    default_message = "El archivo no tiene un formato .enc válido."
+    # H-6: mensaje neutro: también se emite para contenedores .bvault v2.
+    default_message = "El archivo no tiene un formato de cifrado válido."
 
 
 class UnsupportedVersionError(BlackVaultError):
@@ -81,6 +84,69 @@ class UnsupportedVersionError(BlackVaultError):
 class AuthenticationError(BlackVaultError):
     default_message = (
         "Clave incorrecta o archivo manipulado; verificación fallida, no se generó salida."
+    )
+
+
+# --- v1.1: clases de la tabla §14.1 (BA-V11-06) ---
+
+class UnsupportedFormatError(BlackVaultError):
+    """Clase FORMATO/COTA: mensaje operativo, distinto del de autenticidad."""
+
+    default_message = "Formato o cota no soportada; no se realizó ninguna operación."
+
+
+class InsufficientSpaceError(BlackVaultError):
+    """Clase ESPACIO (v1.2 C-2): distinta de formato/cota y de autenticidad.
+
+    Se lanza desde ``files/space.py::ensure_free_space`` antes de crear
+    cualquier temporal. El mensaje solo contiene cifras de espacio, el
+    volumen de destino y el factor configurado: nunca clave, key_id, nonce,
+    etiqueta ni detalle de la primitiva. No crea oráculo criptográfico.
+    """
+
+    default_message = "Espacio insuficiente; no se realizó ninguna operación."
+
+
+class InvalidSpaceFactorError(BlackVaultError):
+    """Factor de espacio < 1.0 o no numérico (v1.2 C-6): rechazo operativo.
+
+    Se comprueba ANTES de cualquier lectura o temporal. Un factor por debajo
+    de 1.0 reduce el margen de la guarda y aumenta el riesgo de fallo a mitad
+    de operación; el margen fijo de 64 MiB nunca se omite.
+    """
+
+    default_message = (
+        "Factor de espacio inválido; se requiere un valor >= 1.0. Reducir el "
+        "margen aumenta el riesgo de fallo a mitad de operación. "
+        "No se realizó ninguna operación."
+    )
+
+
+class NonceBudgetExhaustedError(BlackVaultError):
+    """El presupuesto GCM de la clave se agotó: se exige rotación de clave."""
+
+    default_message = (
+        "Presupuesto de invocaciones agotado para esta clave; se requiere rotación de clave."
+    )
+
+
+class NonceReservationError(BlackVaultError):
+    """Dos reservadores concurrentes: fail-fast, nunca el mismo rango."""
+
+    default_message = "No se pudo reservar el contador; concurrencia detectada, inténtelo de nuevo."
+
+
+class UnsafePathError(BlackVaultError):
+    """Ruta no canónica, traversal o tipo de archivo no regular."""
+
+    default_message = "La ruta no es segura o el tipo de archivo no es regular."
+
+
+class DestinationExistsError(BlackVaultError):
+    """Destino del árbol ya existente: se rechaza salvo confirmación explícita."""
+
+    default_message = (
+        "El destino ya existe; se requiere confirmación explícita para la vía no atómica."
     )
 
 

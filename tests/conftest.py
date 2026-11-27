@@ -17,9 +17,11 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from blackvault import core  # noqa: E402
 from blackvault.keys.key import KeyMaterial  # noqa: E402
 from blackvault.keys.store import KeyStore  # noqa: E402
 from blackvault.services.encryption_service import EncryptionService  # noqa: E402
+from blackvault.integrity.format import build_header  # noqa: E402
 
 _EVIDENCE_DIR = None
 
@@ -100,9 +102,28 @@ def plain_file(tmp_path) -> Path:
     return path
 
 
+def write_v1_file(path: Path, key: KeyMaterial) -> Path:
+    """Escribe un `.enc` v1 auténtico con el analizador v1 separado.
+
+    [01] produce v2 desde v1.2; esta ayuda de prueba mantiene cubierta la
+    lectura de `.enc` v1 sin introducir una vía v1 en el producto.
+    """
+    data = path.read_bytes()
+    header = build_header(key.key_id, core.nonce.new_nonce(), len(data))
+    blob = header.raw + core.aead.encrypt(key.key, header.nonce, data, header.raw)
+    target = path.with_name(path.name + ".enc")
+    target.write_bytes(blob)
+    return target
+
+
 @pytest.fixture
-def enc_file(plain_file, key, tmp_path) -> Path:
-    return EncryptionService().encrypt_file(plain_file, key)
+def enc_file(plain_file, key) -> Path:
+    return write_v1_file(plain_file, key)
+
+
+@pytest.fixture
+def v1_file(plain_file, key) -> Path:
+    return write_v1_file(plain_file, key)
 
 
 @pytest.fixture
@@ -120,3 +141,12 @@ def cli_env(tmp_path):
     env["BLACKVAULT_LOG_DIR"] = str(tmp_path / "cli-logs")
     env["NO_COLOR"] = "1"
     return env
+
+
+@pytest.fixture
+def v11_enabled(monkeypatch, tmp_path):
+    """Activa la barrera SOLO en memoria (nunca en el producto) para v1.1."""
+    from blackvault.config import settings
+    monkeypatch.setattr(settings, "STREAMING_APPROVED", True)
+    monkeypatch.setenv("BLACKVAULT_NONCE_STATE_DIR", str(tmp_path / "nonce-state"))
+    return settings

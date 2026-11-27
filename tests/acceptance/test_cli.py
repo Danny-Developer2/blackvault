@@ -42,7 +42,7 @@ def test_cli_option_09_reports_security_configuration(cli_env):
     assert proc.returncode == 0, proc.stderr
     assert "SECURITY CONFIGURATION" in proc.stdout
     assert "NO DISPONIBLE EN V1" in proc.stdout
-    assert "no implementado" in proc.stdout
+    assert "ACTIVADO" in proc.stdout
 
 
 def test_cli_option_03_warns_before_exposing_key(cli_env):
@@ -55,7 +55,7 @@ def test_cli_option_03_warns_before_exposing_key(cli_env):
 def test_cli_overwrite_confirmation_declined_preserves_destination(cli_env, tmp_path):
     source = tmp_path / "documento.txt"
     source.write_text("contenido original", encoding="utf-8")
-    destination = tmp_path / "documento.txt.enc"
+    destination = tmp_path / "documento.txt.bvault"
     destination.write_bytes(b"ARCHIVO PREEXISTENTE")
     proc = run_cli(cli_env, f"01\n{source}\n\ns\nn\n00\n")
     assert proc.returncode == 0, proc.stderr
@@ -67,7 +67,7 @@ def test_cli_overwrite_confirmation_declined_preserves_destination(cli_env, tmp_
 def test_cli_overwrite_confirmation_accepted_replaces_destination(cli_env, tmp_path):
     source = tmp_path / "documento.txt"
     source.write_text("contenido original", encoding="utf-8")
-    destination = tmp_path / "documento.txt.enc"
+    destination = tmp_path / "documento.txt.bvault"
     destination.write_bytes(b"ARCHIVO PREEXISTENTE")
     proc = run_cli(cli_env, f"01\n{source}\n\ns\ns\n00\n")
     assert proc.returncode == 0, proc.stderr

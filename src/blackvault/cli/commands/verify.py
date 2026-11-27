@@ -4,7 +4,7 @@ from . import choose_key
 
 
 def run(ctx) -> None:
-    source = prompts.ask("Ruta del archivo .enc a verificar")
+    source = prompts.ask("Ruta del archivo .enc o contenedor .bvault a verificar")
     if not source:
         renderer.warning("No se indicó ninguna ruta.")
         return

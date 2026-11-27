@@ -12,9 +12,10 @@ from blackvault.errors.exceptions import (
     FileTooLargeError,
     KeyIdRequiredError,
     OverwriteError,
+    UnsupportedFormatError,
     UnsupportedVersionError,
 )
-from blackvault.integrity.format import split_file
+from blackvault.integrity.format import HEADER_LEN_V2, parse_header_v2, split_file
 from blackvault.keys.codec import encode_key
 from blackvault.keys.key import KeyMaterial
 from blackvault.keys.store import KeyStore
@@ -26,7 +27,12 @@ from blackvault.services.verification_service import VerificationService
 
 
 def _decryption_output(path: Path) -> Path:
-    name = path.name[:-4] + ".dec" if path.name.endswith(".enc") else path.name + ".dec"
+    if path.name.endswith(".bvault"):
+        name = path.name[:-len(".bvault")] + "_file.dec"
+    elif path.name.endswith(".enc"):
+        name = path.name[:-4] + ".dec"
+    else:
+        name = path.name + ".dec"
     return path.with_name(name)
 
 
@@ -42,10 +48,13 @@ def test_02_and_03_sha256_original_vs_recovered(plain_file, key, sha256):
     assert sha256(decrypted.read_bytes()) == sha256(plain_file.read_bytes())
 
 
-def test_04_original_unchanged_and_enc_extension(plain_file, key, sha256):
+def test_04_original_unchanged_and_bvault_extension(plain_file, key, sha256):
     before = sha256(plain_file.read_bytes())
     encrypted = EncryptionService().encrypt_file(plain_file, key)
-    assert encrypted.name.endswith(".enc")
+    assert encrypted.name.endswith(".bvault")
+    header = parse_header_v2(encrypted.read_bytes()[:HEADER_LEN_V2])
+    assert header.version == 2 and header.kind == settings.KIND_FILE
+    assert header.entry_count == 0 and header.metadata_len == 0
     assert sha256(plain_file.read_bytes()) == before
     assert plain_file.exists()
 
@@ -99,9 +108,9 @@ def test_10_empty_file_roundtrip(tmp_path, key, sha256):
     empty.write_bytes(b"")
     encrypted = EncryptionService().encrypt_file(empty, key)
     encrypted_bytes = encrypted.read_bytes()
-    assert len(encrypted_bytes) == settings.HEADER_LEN_V1 + settings.TAG_LEN
-    header, body = split_file(encrypted_bytes)
-    assert header.plaintext_len == 0 and len(body) == 16
+    header = parse_header_v2(encrypted_bytes[:HEADER_LEN_V2])
+    assert header.plaintext_len == 0 and header.chunk_count == 1
+    assert len(encrypted_bytes) == HEADER_LEN_V2 + 12 + settings.TAG_LEN + settings.TAG_LEN
     decrypted = DecryptionService().decrypt_file(encrypted, key)
     assert sha256(decrypted.read_bytes()) == sha256(b"")
 
@@ -115,13 +124,17 @@ def test_11_large_file_within_limit(tmp_path, key, sha256):
     assert sha256(decrypted.read_bytes()) == sha256(payload)
 
 
-def test_12_file_above_limit_rejected(tmp_path, key):
+def test_12_file_above_limit_rejected(tmp_path, key, monkeypatch):
+    # v1.2: el límite operativo de 64 MiB no aplica a streaming; la cota es
+    # STREAM_MAX_FILE_SIZE (8 GiB por defecto). Se reduce en memoria para
+    # probar el rechazo sin escribir 8 GiB en disco.
+    monkeypatch.setattr(settings, "STREAM_MAX_FILE_SIZE", 1024)
     huge = tmp_path / "huge.bin"
-    with huge.open("wb") as handle:
-        handle.truncate(settings.MAX_FILE_SIZE + 1)  # archivo disperso: no llena memoria
-    with pytest.raises(FileTooLargeError) as excinfo:
+    huge.write_bytes(b"x" * 2048)
+    with pytest.raises(UnsupportedFormatError) as excinfo:
         EncryptionService().encrypt_file(huge, key)
-    assert "streaming" in str(excinfo.value).lower()
+    assert "Formato o cota no soportada" in str(excinfo.value)
+    assert not huge.with_name(huge.name + ".bvault").exists()
 
 
 def test_13_nonexistent_path_rejected(tmp_path, key):
@@ -130,7 +143,7 @@ def test_13_nonexistent_path_rejected(tmp_path, key):
 
 
 def test_14_overwrite_protection(plain_file, key):
-    destination = plain_file.with_name(plain_file.name + ".enc")
+    destination = plain_file.with_name(plain_file.name + ".bvault")
     destination.write_bytes(b"ARCHIVO PREEXISTENTE")
     with pytest.raises(OverwriteError):
         EncryptionService().encrypt_file(plain_file, key, overwrite=False)
@@ -177,8 +190,8 @@ def test_18_unique_nonce_per_operation(plain_file, key):
     other = plain_file.with_name(plain_file.name + "-2.txt")
     other.write_bytes(plain_file.read_bytes())
     second = EncryptionService().encrypt_file(other, key)
-    h1, _ = split_file(first.read_bytes())
-    h2, _ = split_file(second.read_bytes())
+    h1 = parse_header_v2(first.read_bytes()[:HEADER_LEN_V2])
+    h2 = parse_header_v2(second.read_bytes()[:HEADER_LEN_V2])
     assert h1.nonce != h2.nonce
 
 
@@ -272,8 +285,11 @@ def test_25_interrupted_encryption_leaves_no_partial(tmp_path, plain_file, key, 
             self.write(b"parcial")
             raise KeyboardInterrupt("INTERRUPCION-SIMULADA-H16")
 
+    from blackvault.core import streaming
     monkeypatch.setattr(safe_write, "AtomicWriter", InterruptingWriter)
-    destination = plain_file.with_name(plain_file.name + ".enc")
+    # [01] usa el pipeline v2, que importa AtomicWriter por nombre en core/.
+    monkeypatch.setattr(streaming, "AtomicWriter", InterruptingWriter)
+    destination = plain_file.with_name(plain_file.name + ".bvault")
     with pytest.raises(KeyboardInterrupt):
         EncryptionService().encrypt_file(plain_file, key)
     assert not destination.exists()

@@ -21,6 +21,6 @@ def show_banner() -> None:
         f"Versión {settings.VERSION}  ·  Formato .enc v{settings.FORMAT_VERSION}  ·  "
         f"{settings.ALGORITHM}\n"
         f"Almacén de claves: {settings.get_keystore_dir()}\n"
-        "Streaming: PENDIENTE DE REVISIÓN DE SEGURIDAD (no implementado)"
+        "Streaming: ACTIVADO (v1.1 · cierre de Seguridad 2026-11-27)"
     )
     panel(status, "SYSTEM STATUS")

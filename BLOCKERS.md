@@ -4,7 +4,7 @@
 - Ninguno técnico en Fase 1.
 
 ## Bloqueos activos (Fase 4)
-- Streaming bloqueado por el dictamen de Seguridad (APROBADO CON CONDICIONES, 12 hallazgos). No se implementa; 2 pruebas SKIP documentadas. No es un fallo del producto entregado: es una limitación declarada.
+- Streaming: ACTIVADO en v1.1 tras el cierre final de Seguridad (`V11-SEC-FINAL-CLOSURE.md`); ya no es bloqueo. Observaciones no bloqueantes: P-34, P-38, R-1..R-3.
 - Posible defecto de UX en la opción [00] Exit: RESUELTO POR QA como NO DEFECTO. `00` sale con «Sesión finalizada. BLACKVAULT.»; `0` no es opción válida y muestra error controlado con rc=0 (QA-REPORT OBS-01). No se requiere corrección.
 - Sin bloqueos de infraestructura: Docker y subagents operativos.
 - Puerta de gobernanza F1-05: APROBADA por el CO el 2026-11-27 («tienes la autorización para la realización de los puntos»). Ya no bloquea; sigue vigente la prohibición de commit/push/publicación sin autorización específica.

@@ -1,13 +1,15 @@
 # BLACKVAULT — Manual de usuario
 
-Manual de uso de BLACKVAULT 1.0.0 desde la CLI. Antes de empezar, instale el entorno siguiendo `docs/INSTALL.md` y arranque con:
+Manual de uso de BLACKVAULT 1.1.0 desde la CLI. Antes de empezar, instale el entorno siguiendo `docs/INSTALL.md` y arranque con:
 
 ```bash
-cd /Users/ing_juan/Desktop/BlackVault
+cd <HOME>/Desktop/BlackVault
 PYTHONPATH=src .venv/bin/python -m blackvault
 ```
 
 Todas las opciones se seleccionan escribiendo su número de dos dígitos y pulsando Enter. Se supone que las claves ya existen en el almacén o se generan cuando la opción lo permite.
+
+El menú vigente contiene las opciones `00`-`11`. Las opciones `[10] Encrypt Folder` y `[11] Decrypt Folder` pertenecen al incremento v1.1 (decisión v1.1-4) y **están disponibles**: el streaming y el formato `.bvault` están implementados, aprobados y activados (`STREAMING_APPROVED = True`; `docs/reviews/V11-SEC-FINAL-CLOSURE.md`). El directorio real de fotos ya fue cifrado y verificado (`docs/evidence/V11-REAL-FOLDER.md`): contenedor `.bvault`, 708/708 archivos, árbol y hash idénticos.
 
 ## Selección de claves
 
@@ -36,19 +38,21 @@ Las opciones `[01]`, `[02]`, `[06]` y `[05]` muestran primero las claves disponi
 3. Seleccione un `key_id` o pulse Enter para generar una clave nueva.
 4. Lea la advertencia previa: el archivo original no se modifica ni se elimina.
 5. Confirme `¿Continuar con el cifrado?` escribiendo `s`.
-6. El sistema cifra con AES-256-GCM y crea `<archivo>.enc`. Muestra `Cifrado completado: <ruta>` y el `ID de clave asociado`.
+6. El sistema cifra con AES-256-GCM y crea `<archivo>.bvault` v2 (streaming, `kind = 0x01`). Muestra `Cifrado completado: <ruta>` y el `ID de clave asociado`.
 7. Anote el `key_id`: será necesario para descifrar y verificar.
 8. Si el destino ya existe, se le preguntará `El destino ya existe. ¿Sobrescribirlo explícitamente?`. Sin confirmación, el archivo existente se conserva.
 
-El original permanece intacto. Los archivos de más de 64 MiB se rechazan con un mensaje que indica que el modo streaming está pendiente de revisión criptográfica.
+El original permanece intacto. Desde v1.2, `[01]` usa streaming para CUALQUIER tipo de archivo (ISO, ZIP, HEIC, MP4, binarios) de hasta **8 GiB**; no hay detección por contenido ni filtro por extensión. `.enc` queda reservado a archivos v1 antiguos, que siguen en solo lectura. Por encima de 8 GiB se muestra «Formato o cota no soportada» (cota explícita, no un mensaje de espacio). Si no hay disco suficiente se muestra «Espacio insuficiente: …» con los bytes requeridos, los libres, el factor y la acción sugerida; no se crea ningún temporal.
+
+**Factor de espacio:** antes de cifrar se exige `factor × tamaño + 64 MiB` libres. El factor por defecto es 2.0 y se puede bajar hasta 1.0 con `BLACKVAULT_SPACE_FACTOR`. Valores <1.0 se rechazan. Reducir el margen aumenta el riesgo de fallo a mitad de operación: el sobrecoste del contenedor es pequeño, pero una escritura mayor a lo estimado puede agotar el disco. Ni con 1.0 se puede cifrar un volumen mayor que el espacio real disponible.
 
 ## Receta 3 — Descifrar un archivo
 
 1. Elija `[02] Decrypt File`.
-2. Introduzca `Ruta del archivo .enc a descifrar`.
-3. Seleccione el `key_id` correcto (debe coincidir con el de la cabecera del `.enc`).
+2. Introduzca `Ruta del archivo .enc v1 o contenedor .bvault v2 a descifrar`.
+3. Seleccione el `key_id` correcto (debe coincidir con el de la cabecera).
 4. El sistema verifica la etiqueta de autenticidad antes de escribir la salida y muestra `Descifrado verificado: <ruta>`.
-5. Si la clave es incorrecta o el archivo fue manipulado o truncado, aparece el mensaje genérico «Clave incorrecta o archivo manipulado; verificación fallida, no se generó salida» y **no se crea ningún archivo de salida**.
+5. La salida de v1 es `<archivo>.dec`; la de un individual v2 es `<archivo>_file.dec`; la de una carpeta v2 es `<nombre>_restored` (opción `[11]`). Si la clave es incorrecta o el archivo fue manipulado o truncado, aparece el mensaje uniforme «Clave incorrecta o archivo manipulado; verificación fallida, no se generó salida» y **no se crea ningún archivo de salida**.
 6. Si el destino existe, se solicita confirmación explícita antes de sobrescribirlo.
 
 No interrumpa la operación: la salida se escribe en un archivo temporal y solo se promueve a definitivo tras verificar la autenticidad.
@@ -58,13 +62,13 @@ No interrumpa la operación: la salida se escribe en un archivo temporal y solo 
 **Verificar sin descifrar (`[06]`):**
 
 1. Elija `[06] Verify Encrypted File`.
-2. Introduzca la ruta `.enc` y seleccione el `key_id`.
-3. Si es correcto, aparece `Integridad y autenticidad verificadas.` junto con `Formato v1 · AES-256-GCM · ID de clave: <key_id>`. No se entrega contenido descifrado.
+2. Introduzca la ruta `.enc` o `.bvault` y seleccione el `key_id`.
+3. Si es correcto, aparece `Integridad y autenticidad verificadas.` junto con `Formato v1 · AES-256-GCM · ID de clave: <key_id>`. No se entrega contenido descifrado. La opción también verifica contenedores `.bvault` v2 (`Integridad y autenticidad verificadas (v2)`), comprobando todos los chunks y el registro de cierre antes de reportar éxito (`docs/reviews/V11-CODE-REVERIFY.md` H-1).
 
 **Información del archivo (`[07]`):**
 
-1. Elija `[07] File Information` e introduzca la ruta `.enc`.
-2. El panel `ENCRYPTED FILE INFO` muestra, entre otros, `version: 1`, `plaintext_len` y `mode: single-operation`. No se descifra contenido ni se revela la clave.
+1. Elija `[07] File Information` e introduzca la ruta `.enc` o `.bvault`.
+2. El panel `ENCRYPTED FILE INFO` muestra metadatos. Para un `.bvault`, `[07]` no recibe clave: los campos aparecen con `autenticidad: sin verificar` y `confiable: False`. No se presenta integridad comprobada sin verificación; use `[06]` con la clave para autenticar todas las etiquetas y el commit. No se descifra contenido ni se revela la clave.
 
 **Información de claves (`[08]`):**
 
@@ -99,11 +103,26 @@ Guarde ese archivo en un medio seguro, con permisos restrictivos, y no lo compar
 1. Elija `[09] Security Configuration`.
 2. El panel muestra el almacén de claves y su estado, el algoritmo, la versión del formato, el límite de 64 MiB y el estado de dos funcionalidades:
    - `Derivación desde contraseña (Argon2id): NO DISPONIBLE EN V1 hasta decisión del CO (decisión 3)`;
-   - `Modo streaming: PENDIENTE DE REVISIÓN CRIPTOGRÁFICA; no implementado (decisión 5)`.
+   - `Modo streaming: ACTIVADO (v1.1 · cierre de Seguridad 2026-11-27)`.
+
+El streaming quedó **implementado, aprobado y activado**: `STREAMING_APPROVED = True` (`src/blackvault/config/settings.py:22`; `docs/reviews/V11-SEC-FINAL-CLOSURE.md`). Las opciones `[10]` y `[11]` están activas. Argon2id sigue sin habilitarse en v1.1 (decisión 3).
 
 ## Receta 8 — Salir
 
 Elija `[00] Exit`. Aparece `Sesión finalizada. BLACKVAULT.` y el proceso termina con código 0. `0` (un solo dígito) no es una opción válida y genera un error controlado; use siempre `00`.
+
+## Receta 9 — Operaciones de carpeta (v1.1; disponibles)
+
+Las opciones `[10] Encrypt Folder` y `[11] Decrypt Folder` conservan el contrato de `00`-`09` y **están disponibles** en el producto activado. El producto genera y lee contenedores `.bvault`. Flujo de uso:
+
+1. **`[10] Encrypt Folder`**: indicar el directorio, la clave y la ruta de salida. Se muestra una advertencia previa con el número de archivos, el tamaño total estimado y la política de instantánea; se requiere confirmación explícita.
+2. Se enumera el árbol y se toma una **instantánea** de cada archivo (ruta relativa, tamaño, `mtime_ns` e, si está disponible, `device`/`inode`). Antes de leer cada archivo se vuelve a comprobar su estado: si desapareció, se renombró o se modificó, la operación **aborta sin salida** con el mensaje uniforme de autenticidad.
+3. Se rechazan los **enlaces simbólicos** y los tipos de archivo no regulares **en carpetas** (`[10]`/`[11]`); **no se conservan metadatos del sistema de archivos** (permisos, propietario, fechas). En cambio, en **archivos individuales** (`[01]`/`[02]`) la ruta se resuelve con `resolve(strict=True)` y `is_file()`: un enlace simbólico que apunta a un archivo regular **se acepta y se cifra por su destino**. Esto no es un filtro por tipo de contenido. Los archivos añadidos después de enumerar quedan fuera, con advertencia previa.
+4. Se comprueba espacio libre de ≈2× el volumen más margen antes de crear temporales (fallo cerrado si la comprobación falla); la salida es un **contenedor único `.bvault`** con cabecera v2 de 78 bytes y manifiesto cifrado en el flujo de chunks. Nombres, rutas y estructura no viajan en claro.
+5. **`[11] Decrypt Folder`**: verifica cada chunk y el registro de cierre, escribe en un directorio de preparación y promueve el árbol solo si el **destino no existe**. Si existe, la operación se rechaza por defecto; solo con confirmación explícita se admite una vía de respaldo no atómica, con la ventana de riesgo documentada.
+6. Ante clave incorrecta, manipulación, truncado, reordenamiento, duplicación, commit inválido o cambio concurrente de fuentes se muestra siempre el **mismo mensaje uniforme**: «clave incorrecta o archivo manipulado». Los errores de formato o cota usan un mensaje operativo distinto, sin secretos.
+
+El formato y sus criterios están descritos en `README.md` §7.1 y en `docs/spec/BLACKVAULT-V1.1-SPEC.md`; la implementación y su cierre en `docs/reviews/V11-CODE-REVERIFY.md` y `docs/reviews/V11-SEC-FINAL-CLOSURE.md`. La publicación del incremento en GitHub exige autorización expresa del CO.
 
 ## Buenos hábitos y advertencias
 
@@ -111,5 +130,6 @@ Elija `[00] Exit`. Aparece `Sesión finalizada. BLACKVAULT.` y el proceso termin
 - No muestre claves en pantallas compartidas ni las pegue en chats, tickets o servicios externos.
 - No almacene claves en logs, reportes ni configuración; la herramienta redacta los campos sensibles del registro seguro.
 - Verifique con `[06]` antes de confiar en un archivo recibido o recuperado de una copia.
+- No comparta sus claves ni respaldos: el incremento v1.1 está activado, pero su publicación en GitHub requiere autorización expresa del CO y ningún log, reporte o mensaje debe contener secretos.
 
 Para instalación, formato técnico y limitaciones, consulte `docs/INSTALL.md`, `README.md` y `docs/SECURITY-LIMITATIONS.md`.

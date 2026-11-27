@@ -20,5 +20,19 @@
 | F4-07 | Cybersecurity Engineer | Verificación de cierre S-01/S-02 | terminado_verificado | F4-06 | docs/reviews/SEC-CYCLE2-VERIFY.md (sin hallazgos bloqueantes) |
 | F6-01 | Project Control & Reporting Analyst | Verificación final independiente | terminado_verificado | F4-07, F5-01 | docs/reports/PROJECT-CONTROL-VERIFICATION.md (12 entregables verificados; 9 inconsistencias documentales corregidas) |
 | F5-01 | Technical Writer | README, manuales y changelog | terminado_verificado | F3-01 | README.md + 5 docs en docs/ + CHANGELOG.md |
+| V11-01 | Spec Writer | Spec v1.1 (22 secciones) | terminado_verificado | decision CO 9-11 | docs/spec/BLACKVAULT-V1.1-SPEC.md (604+ lineas, fijaciones de Seguridad) |
+| V11-02 | Business Analyst | Revision spec v1.1 | terminado_revision | V11-01 | docs/reviews/V11-BA-REVIEW.md (10 hallazgos resueltos) |
+| V11-03 | CTO | Arquitectura v1.1 | terminado_revision | V11-01 | docs/reviews/V11-CTO-ARCHITECTURE.md (VIABLE CON CONDICIONES, CTO-1..5 resueltos) |
+| V11-04 | Cybersecurity Engineer | Dictamen de diseno v1.1 | terminado_revision | V11-01 | docs/reviews/V11-SEC-DESIGN-DECISION.md (IMPLEMENTACION APROBADA CON CONDICIONES) |
+| V11-05 | Senior Backend Engineer | Implementacion streaming y .bvault | terminado_revision | V11-04 | 108 passed, 2 skipped; barrera sigue False |
+| V11-06 | QA Engineer | Auditoria QA v1.1 | terminado_revision | V11-05 | docs/reviews/V11-QA-REPORT.md (32 PASS, 1 FAIL: RSS) |
+| V11-07 | Independent Code Reviewer | Revision de codigo v1.1 | terminado_revision | V11-05 | docs/reviews/V11-CODE-REVIEW.md (7 hallazgos, 2 ALTO) |
+| V11-08 | Senior Backend Engineer | Ciclo 1 de correccion v1.1 | terminado_verificado | V11-06, V11-07 | H-1..H-7 y QA-01/03/04 corregidos; 113 passed |
+| V11-09 | Cybersecurity Engineer | Cierre final de condiciones | terminado_verificado | V11-08 | docs/reviews/V11-SEC-FINAL-CLOSURE.md (activacion autorizada) |
+| V11-10 | Orquestador | Activacion y cifrado real de fotos | terminado_verificado | V11-09 | STREAMING_APPROVED=True; 115 passed; docs/evidence/V11-REAL-FOLDER.md |
+| V12-01 | Spec Writer / BA / CTO / Seguridad | Incremento v1.2 (spec, revisiones, dictamen) | terminado_verificado | decision CO 14-17 | docs/spec/BLACKVAULT-V1.2-SPEC.md y actas V12 |
+| V12-02 | Senior Backend Engineer | Implementacion v1.2 y ciclo de correccion | terminado_verificado | V12-01 | 151 passed, 0 skipped; cota 8 GiB; guarda compartida |
+| V12-03 | QA + Code Reviewer | Auditoria v1.2 y re-verificacion | terminado_verificado | V12-02 | docs/reviews/V12-QA-REPORT.md, V12-CODE-REVIEW.md y V12-CODE-REVERIFY.md (APROBADO) |
+| V12-04 | Orquestador | P-V12-REAL (fotos de 5.1 GiB) | pendiente_datos | V12-03 | La ruta <HOME>/Downloads/Photos/Photos-1-005 ya no existe |
 
 Nota: ninguna tarea de implementación puede iniciarse hasta F1-05.
