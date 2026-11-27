@@ -1,0 +1,33 @@
+# Entornos y dependencias
+.venv/
+venv/
+env/
+
+# Artefactos de Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+tests/evidence/
+
+# Datos sensibles y operativos
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.enc
+logs/
+*.log
+keys/
+.blackvault/
+
+# Sistema
+.DS_Store
+Thumbs.db

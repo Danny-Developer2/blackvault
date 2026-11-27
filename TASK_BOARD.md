@@ -1,0 +1,24 @@
+# BLACKVAULT — Tablero de tareas
+
+| ID | Responsable | Objetivo | Estado | Dependencias | Entregable |
+|----|-------------|----------|--------|--------------|------------|
+| F1-01 | Spec Writer | Especificación de 22 secciones | terminado_verificado | F1-02, F1-03 | docs/spec/BLACKVAULT-SPEC.md (475 líneas, versión reelaborada) |
+| F1-02 | Business Analyst | Validación de requisitos y criterios de aceptación | terminado_revision | F1-01 | docs/reviews/BA-REVIEW.md (REQUIERE AJUSTES, 13 hallazgos) |
+| F1-03 | CTO / Software Architect | Arquitectura, directorios, bibliotecas, modelo de amenazas, gestión de claves | terminado_revision | F1-01 | docs/reviews/CTO-ARCHITECTURE.md (VIABLE CON CONDICIONES) |
+| F1-04 | Project Manager | Plan, fases, riesgos y estimación | terminado_verificado | F1-02, F1-03 | docs/plan/PM-EXECUTION-PLAN.md (306 líneas) |
+| F1-05 | CO | Aprobación explícita previa a código | terminado_aprobado | F1-01..F1-04 | Aprobación del CO en sesión 2026-11-27 |
+| F2-01 | Senior Backend Engineer | Verificación real de bibliotecas en venv y cierre entregable 4 | terminado_verificado | F1-05 | docs/evidence/F2-VERIFICATION.md (cryptography 46.0.7 seleccionada) |
+| F2-02 | CTO / Software Architect | Diseño del formato autenticado para archivos grandes | terminado_verificado | F1-05 | docs/design/F2-STREAMING-FORMAT.md |
+| F2-03 | Cybersecurity Engineer | Dictamen de seguridad del formato | terminado_verificado | F2-02 | docs/reviews/SEC-FORMAT-REVIEW.md (APROBADO CON CONDICIONES; streaming bloqueado) |
+| F3-01 | Senior Backend Engineer | Implementación del núcleo y CLI (sin streaming) | terminado_verificado | F2-01 | src/blackvault/ + docs/evidence/F3-TESTS.md (pytest final: 53 passed, 2 skipped) |
+| F4-01 | QA Engineer | Auditoría independiente de las 13 pruebas | terminado_verificado | F3-01 | docs/reviews/QA-REPORT.md (27 PASS, 0 FAIL, 2 SKIP, 1 BLOQUEADO; APROBADO CON CONDICIONES) |
+| F4-02 | Independent Code Reviewer | Revisión inicial de código (ciclo 0) | cerrado_corregido | F3-01 | docs/reviews/CODE-REVIEW.md (RECHAZADO, 17 hallazgos; todos corregidos en F4-04 y confirmados en F4-05) |
+| F4-03 | Cybersecurity Engineer | Auditoría de seguridad del código implementado | cerrado_corregido | F3-01, F2-03 | docs/reviews/SEC-CODE-REVIEW.md (APROBADO CON CONDICIONES; S-01/S-02 cerrados en F4-07) |
+| F4-04 | Senior Backend Engineer | Ciclo 1 de corrección de hallazgos | terminado_verificado | F4-02 | 17 hallazgos corregidos; pytest 49 passed, 2 skipped |
+| F4-05 | Independent Code Reviewer | Re-revisión tras ciclo 1 | terminado_revision | F4-04 | docs/reviews/CODE-REVIEW-CYCLE1.md (APROBADO CON CONDICIONES; 6 hallazgos documentales) |
+| F4-06 | Senior Backend Engineer | Ciclo 2 (S-01, S-02 y R-05) | terminado_verificado | F4-03, F4-05 | S-01 y S-02 cerrados y confirmados por Seguridad; pytest 53 passed, 2 skipped |
+| F4-07 | Cybersecurity Engineer | Verificación de cierre S-01/S-02 | terminado_verificado | F4-06 | docs/reviews/SEC-CYCLE2-VERIFY.md (sin hallazgos bloqueantes) |
+| F6-01 | Project Control & Reporting Analyst | Verificación final independiente | terminado_verificado | F4-07, F5-01 | docs/reports/PROJECT-CONTROL-VERIFICATION.md (12 entregables verificados; 9 inconsistencias documentales corregidas) |
+| F5-01 | Technical Writer | README, manuales y changelog | terminado_verificado | F3-01 | README.md + 5 docs en docs/ + CHANGELOG.md |
+
+Nota: ninguna tarea de implementación puede iniciarse hasta F1-05.
